@@ -193,12 +193,19 @@ const offAng = (i) => -Math.PI / 2 - (i / OFF_N) * Math.PI * 2;
 const offPos = new Float32Array(OFF_N * 3),
   offCol = new Float32Array(OFF_N * 3);
 for (let i = 0; i < OFF_N; i++) {
-  offPos.set([Math.cos(offAng(i)) * OFF_R, Math.sin(offAng(i)) * OFF_R, 0], i * 3);
+  offPos.set(
+    [Math.cos(offAng(i)) * OFF_R, Math.sin(offAng(i)) * OFF_R, 0],
+    i * 3,
+  );
   offCol.set(i < OFF_N / 2 ? [0.73, 0.4, 1] : [1, 0.8, 0], i * 3); // purple, then yellow once past halfway
 }
 const offG = new THREE.Group();
 grp.add(offG);
-const offBaseM = new THREE.PointsMaterial({ size: 0.06, color: 0x8888aa, transparent: true });
+const offBaseM = new THREE.PointsMaterial({
+  size: 0.06,
+  color: 0x8888aa,
+  transparent: true,
+});
 const offBaseG = new THREE.BufferGeometry();
 offBaseG.setAttribute("position", new THREE.BufferAttribute(offPos, 3));
 offG.add(new THREE.Points(offBaseG, offBaseM));
@@ -231,7 +238,11 @@ numCv.width = 512;
 numCv.height = 256;
 const numCtx = numCv.getContext("2d");
 const numTex = new THREE.CanvasTexture(numCv);
-const numMat = new THREE.SpriteMaterial({ map: numTex, transparent: true, depthTest: false });
+const numMat = new THREE.SpriteMaterial({
+  map: numTex,
+  transparent: true,
+  depthTest: false,
+});
 const offNum = new THREE.Sprite(numMat);
 offNum.position.set(0, 0, 0.1);
 offG.add(offNum);
@@ -246,10 +257,10 @@ function drawNum(txt, label, hot) {
   numCtx.textAlign = "center";
   numCtx.textBaseline = "middle";
   numCtx.fillStyle = hot ? "#ffcc00" : "#ffffff"; // turns yellow once past halfway, like the beads
-  numCtx.font = '700 120px Outfit, system-ui, sans-serif';
+  numCtx.font = "700 120px Outfit, system-ui, sans-serif";
   numCtx.fillText(txt, 256, 110);
   numCtx.fillStyle = "#c9c9d6";
-  numCtx.font = '300 38px Outfit, system-ui, sans-serif';
+  numCtx.font = "300 38px Outfit, system-ui, sans-serif";
   numCtx.fillText(label, 256, 195);
   numTex.needsUpdate = true;
 }
@@ -324,14 +335,19 @@ shareG.position.y = BASE_Y;
 grp.add(shareG);
 const shareFills = [],
   shareMs = [];
-const shareFrameM = new THREE.LineBasicMaterial({ color: 0xc9c9d6, transparent: true });
+const shareFrameM = new THREE.LineBasicMaterial({
+  color: 0xc9c9d6,
+  transparent: true,
+});
 [0x9a58d6, 0xbb66ff, 0xd9a8ff].forEach((c, i) => {
   const x = (i - 1) * 1.45;
   const [fill, m] = mkBar(c);
   fill.position.x = x;
   fill.scale.x = fill.scale.z = 0.9; // a touch inside the frame
   const frame = new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.BoxGeometry(0.8, SH_H, 0.8).translate(0, SH_H / 2, 0)),
+    new THREE.EdgesGeometry(
+      new THREE.BoxGeometry(0.8, SH_H, 0.8).translate(0, SH_H / 2, 0),
+    ),
     shareFrameM,
   );
   frame.position.x = x;
@@ -374,19 +390,37 @@ const badgeTex = new THREE.CanvasTexture(badgeCv);
 function decorate(group, bar, w = 1.5) {
   const badge = new THREE.Mesh(
     new THREE.PlaneGeometry(1, 1),
-    new THREE.MeshBasicMaterial({ map: badgeTex, transparent: true, depthWrite: false, side: THREE.DoubleSide }),
+    new THREE.MeshBasicMaterial({
+      map: badgeTex,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }),
   );
-  const size = Math.min(0.8 * bar.scale.x * 0.75, 0.5);
+  const size = Math.min(
+    bar.geometry.parameters.width * bar.scale.x * 0.75,
+    0.5,
+  );
   badge.scale.set(size, size, 1);
   const cv = document.createElement("canvas");
   cv.width = 256;
   cv.height = 128;
   const tex = new THREE.CanvasTexture(cv);
-  const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+  const label = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }),
+  );
   label.scale.set(w, w / 2, 1);
   badge.visible = label.visible = false;
   group.add(badge, label);
-  return { bar, badge, label, ctx: cv.getContext("2d"), tex, z: 0.4 * bar.scale.z + 0.006, last: "" };
+  return {
+    bar,
+    badge,
+    label,
+    ctx: cv.getContext("2d"),
+    tex,
+    z: 0.5 * bar.geometry.parameters.depth * bar.scale.z + 0.006,
+    last: "",
+  };
 }
 // h = the bar's height now, g = how far it has risen (0-1), line1 = the counting number, line2 = what it is
 function showDecor(d, h, g, line1, line2, logo = true) {
@@ -417,10 +451,99 @@ const earnD = earnBars.map((b) => decorate(earnG, b));
 const shareD = shareFills.map((b) => decorate(shareG, b, 1.25));
 // the canvas text can't use Outfit until it has loaded: redraw everything once it has
 if (document.fonts)
-  document.fonts.load("700 64px Outfit").then(() => [...liqD, ...arrD, ...earnD, ...shareD].forEach((d) => (d.last = "")));
+  document.fonts
+    .load("700 64px Outfit")
+    .then(() =>
+      [...liqD, ...arrD, ...earnD, ...shareD].forEach((d) => (d.last = "")),
+    );
+
+/* ---------- October in two numbers + Oracle share: gauges (frame = 100% of a pool, fill = Pyth's share) ---------- */
+function buildGauges(n, spacing, width, labelW) {
+  const g = new THREE.Group();
+  g.position.y = BASE_Y;
+  g.visible = false;
+  grp.add(g);
+  const frameM = new THREE.LineBasicMaterial({
+    color: 0xc9c9d6,
+    transparent: true,
+  });
+  const fills = [],
+    mats = [],
+    cols = [0x9a58d6, 0xbb66ff, 0xd9a8ff, 0xbb66ff, 0x9a58d6];
+  for (let i = 0; i < n; i++) {
+    const x = (i - (n - 1) / 2) * spacing;
+    const m = new THREE.MeshBasicMaterial({
+      color: cols[i % cols.length],
+      transparent: true,
+    });
+    const fill = new THREE.Mesh(
+      new THREE.BoxGeometry(width, 1, width).translate(0, 0.5, 0),
+      m,
+    );
+    fill.position.x = x;
+    fill.scale.x = fill.scale.z = 0.9; // a touch inside the frame
+    const frame = new THREE.LineSegments(
+      new THREE.EdgesGeometry(
+        new THREE.BoxGeometry(width, SH_H, width).translate(0, SH_H / 2, 0),
+      ),
+      frameM,
+    );
+    frame.position.x = x;
+    g.add(fill, frame);
+    fills.push(fill);
+    mats.push(m);
+  }
+  const [floor, floorM] = mkFloor((n - 1) * spacing + width + 1.4);
+  g.add(floor);
+  return {
+    g,
+    fills,
+    mats,
+    frameM,
+    floorM,
+    D: fills.map((f) => decorate(g, f, labelW)),
+  };
+}
+const OCT = [95.9, 91.6],
+  OCT_L = ["Equities", "Commodities"]; // October: equity perps ($384B) and commodity perps ($206B)
+const ORC = [95.7, 92.6, 97.5, 94.4, 93.0],
+  ORC_L = ["24h volume", "Open int.", "Equities", "Indices", "Commodities"]; // as of 23 Nov
+const octC = buildGauges(OCT.length, 1.8, 0.8, 1.5);
+const orcC = buildGauges(ORC.length, 1.0, 0.6, 1.0);
+// Narration-paced timetables (chapter seconds): [start, end] of each gauge's fill, from when the voice says each percentage.
+const OCT_T = [
+  [10.9, 12.8],
+  [17.1, 18.9],
+];
+const ORC_T = [
+  [8.2, 9.9],
+  [12.8, 14.4],
+  [18.4, 19.9],
+  [21.4, 22.9],
+  [24.3, 25.9],
+];
+const OCT_D = 18.6,
+  ORC_D = 25.5; // length of the tweens that drive them (after a 0.6s delay)
+if (document.fonts)
+  document.fonts
+    .load("700 64px Outfit")
+    .then(() => [...octC.D, ...orcC.D].forEach((d) => (d.last = "")));
 
 // Defaults for every chapter-specific key, so older chapters hide these objects automatically
-const ZERO = { bell: 0, arc: 0, tower: 0, liq: 0, arr: 0, lift: 0, offv: 0, offh: 0, earn: 0, share: 0 };
+const ZERO = {
+  bell: 0,
+  arc: 0,
+  tower: 0,
+  liq: 0,
+  arr: 0,
+  lift: 0,
+  offv: 0,
+  offh: 0,
+  earn: 0,
+  share: 0,
+  oct: 0,
+  orc: 0,
+};
 
 // Each chapter is just a set of target numbers. GSAP tweens "cur" toward them.
 const S = {
@@ -607,6 +730,36 @@ const S = {
     share: 1,
     lift: 1.2,
   },
+  oct: {
+    x: -2.4,
+    cube: 0,
+    core: 0,
+    shield: 0,
+    stream: 0,
+    ex: 0,
+    spread: 0,
+    shake: 0,
+    r: 0.73,
+    g: 0.4,
+    b: 1,
+    oct: 1,
+    lift: 1.2,
+  },
+  orc: {
+    x: 2.4,
+    cube: 0,
+    core: 0,
+    shield: 0,
+    stream: 0,
+    ex: 0,
+    spread: 0,
+    shake: 0,
+    r: 0.73,
+    g: 0.4,
+    b: 1,
+    orc: 1,
+    lift: 1.2,
+  },
   end: {
     x: 0,
     cube: 0,
@@ -632,10 +785,36 @@ const SEQ = {
   liq: { delay: 0.6, dur: 1.6, ease: "power3.out" },
   arr: { delay: 0.6, dur: 2.4, ease: "power2.inOut" },
   offh: { delay: 0.6, dur: 7, sync: 12, ease: "none" }, // linear: offFrac() shapes the stages and holds
-  earn: { delay: 0.6, dur: 2.6, sync: EARN_D, ease: "power2.inOut", syncEase: "none" },
-  share: { delay: 0.6, dur: 2.4, sync: SHARE_D, ease: "power2.inOut", syncEase: "none" },
+  earn: {
+    delay: 0.6,
+    dur: 2.6,
+    sync: EARN_D,
+    ease: "power2.inOut",
+    syncEase: "none",
+  },
+  share: {
+    delay: 0.6,
+    dur: 2.4,
+    sync: SHARE_D,
+    ease: "power2.inOut",
+    syncEase: "none",
+  },
+  oct: {
+    delay: 0.6,
+    dur: 2.6,
+    sync: OCT_D,
+    ease: "power2.inOut",
+    syncEase: "none",
+  },
+  orc: {
+    delay: 0.6,
+    dur: 3.4,
+    sync: ORC_D,
+    ease: "power2.inOut",
+    syncEase: "none",
+  },
 };
-const SYNCED = { offh: true, earn: true, share: true }; // chapters with a narration-paced timetable
+const SYNCED = { offh: true, earn: true, share: true, oct: true, orc: true }; // chapters with a narration-paced timetable
 function setState(name) {
   last = name;
   const t = { ...ZERO, ...S[name] }; // missing keys fall back to 0
@@ -738,8 +917,21 @@ function frame() {
   liqG.rotation.y = Math.sin(t * 0.4) * 0.35 * k;
   perps.scale.y = Math.max(cur.liq * LIQ_H, 1e-4);
   spot.scale.y = Math.max(cur.liq * LIQ_H * (1.95 / 122.1), 1e-4);
-  showDecor(liqD[0], perps.scale.y, cur.liq, "$" + (122.1 * cur.liq).toFixed(1) + "B", "US stock perps");
-  showDecor(liqD[1], spot.scale.y, cur.liq, "$" + (1.95 * cur.liq).toFixed(2) + "B", "tokenized spot", false);
+  showDecor(
+    liqD[0],
+    perps.scale.y,
+    cur.liq,
+    "$" + (122.1 * cur.liq).toFixed(1) + "B",
+    "US stock perps",
+  );
+  showDecor(
+    liqD[1],
+    spot.scale.y,
+    cur.liq,
+    "$" + (1.95 * cur.liq).toFixed(2) + "B",
+    "tokenized spot",
+    false,
+  );
   perpsM.opacity = spotM.opacity = 0.9 * Math.min(cur.liq, 1);
   liqFloorM.opacity = 0.6 * Math.min(cur.liq, 1);
   // --- The Business of Data: ARR bars, starting from zero ---
@@ -748,7 +940,13 @@ function frame() {
   ARR.forEach((v, i) => {
     const g = Math.min(Math.max(cur.arr * 1.6 - i * 0.3, 0), 1); // bars rise one after another
     arrBars[i].scale.y = Math.max(g * v * ARR_U, 1e-4);
-    showDecor(arrD[i], arrBars[i].scale.y, g, "$" + (v * g).toFixed(2) + "M", ["Aug", "Sep", "Oct"][i]);
+    showDecor(
+      arrD[i],
+      arrBars[i].scale.y,
+      g,
+      "$" + (v * g).toFixed(2) + "M",
+      ["Aug", "Sep", "Oct"][i],
+    );
     arrMs[i].opacity = 0.9 * Math.min(cur.arr, 1);
   });
   arrFloorM.opacity = 0.6 * Math.min(cur.arr, 1);
@@ -760,31 +958,51 @@ function frame() {
   const oi = Math.floor(offShare * OFF_N); // how many beads are filled
   offFillG.setDrawRange(0, oi);
   offHead.visible = oi > 0;
-  offHead.position.set(offPos[Math.max(oi - 1, 0) * 3], offPos[Math.max(oi - 1, 0) * 3 + 1], 0);
+  offHead.position.set(
+    offPos[Math.max(oi - 1, 0) * 3],
+    offPos[Math.max(oi - 1, 0) * 3 + 1],
+    0,
+  );
   // the number counts up with the ring, and the label follows the stage (Sep -> Oct -> 1 to 13 Nov)
   const offTh = syncMode ? [0.4167, 0.8167] : [0.42, 0.8]; // when the label switches to October / November
-  const offLabel = cur.offh < offTh[0] ? "September" : cur.offh < offTh[1] ? "October" : "1 to 13 November";
+  const offLabel =
+    cur.offh < offTh[0]
+      ? "September"
+      : cur.offh < offTh[1]
+        ? "October"
+        : "1 to 13 November";
   drawNum((offShare * 100).toFixed(1) + "%", offLabel, offShare >= 0.5);
   if (offShare >= 0.5 && !offCrossed) {
     offCrossed = true; // crossed halfway: a quick pop, in time with the bell strike
-    gsap.fromTo(numPop, { s: 1.35 }, { s: 1, duration: 0.7, ease: "back.out(3)", overwrite: true });
+    gsap.fromTo(
+      numPop,
+      { s: 1.35 },
+      { s: 1, duration: 0.7, ease: "back.out(3)", overwrite: true },
+    );
   }
   if (offShare < 0.5) offCrossed = false;
   offNum.visible = oi > 0;
   offNum.scale.set(3.2 * numPop.s, 1.6 * numPop.s, 1);
   numMat.opacity = Math.min(cur.offv, 1);
 
-
   earnG.visible = cur.earn > 0.001;
   earnG.rotation.y = Math.sin(t * 0.4) * 0.35 * k;
   const et = 0.6 + cur.earn * EARN_D; // chapter seconds, for the narration-paced timetable
   EARN.forEach((v, i) => {
     // quick: Apple first, then AMD. Narrated: each tower and stub has its own moment in EARN_T
-    const gT = syncMode ? ramp(et, EARN_T[i][0], EARN_T[i][1]) : Math.min(Math.max(cur.earn * 1.5 - i * 0.4, 0), 1);
+    const gT = syncMode
+      ? ramp(et, EARN_T[i][0], EARN_T[i][1])
+      : Math.min(Math.max(cur.earn * 1.5 - i * 0.4, 0), 1);
     const gS = syncMode ? ramp(et, EARN_T[i][2], EARN_T[i][3]) : gT;
     earnBars[i].scale.y = Math.max(gT * v * EARN_U, 1e-4);
     earnStubs[i].scale.y = Math.max(gS * EARN_U, 1e-4);
-    showDecor(earnD[i], earnBars[i].scale.y, gT, "$" + ([188.6, 192.4][i] * gT).toFixed(1) + "M", "\u2248" + Math.round(v * gT) + "\u00d7 " + ["Apple", "AMD"][i]);
+    showDecor(
+      earnD[i],
+      earnBars[i].scale.y,
+      gT,
+      "$" + ([188.6, 192.4][i] * gT).toFixed(1) + "M",
+      "\u2248" + Math.round(v * gT) + "\u00d7 " + ["Apple", "AMD"][i],
+    );
   });
   earnMs.forEach((m) => (m.opacity = 0.9 * Math.min(cur.earn * 20, 1)));
   earnFloorM.opacity = 0.6 * Math.min(cur.earn * 20, 1);
@@ -797,11 +1015,45 @@ function frame() {
       ? ramp(stt, SHARE_T[i][0], SHARE_T[i][1])
       : Math.min(Math.max(cur.share * 1.6 - i * 0.3, 0), 1); // one gauge after another
     shareFills[i].scale.y = Math.max(g * (v / 100) * SH_H, 1e-4);
-    showDecor(shareD[i], shareFills[i].scale.y, g, (v * g).toFixed([1, 2, 1][i]) + "%", ["Oct \u00b7 equity", "1\u201313 Nov", "Last 24h"][i]);
+    showDecor(
+      shareD[i],
+      shareFills[i].scale.y,
+      g,
+      (v * g).toFixed([1, 2, 1][i]) + "%",
+      ["Oct \u00b7 equity", "1\u201313 Nov", "Last 24h"][i],
+    );
     shareMs[i].opacity = 0.9 * Math.min(cur.share * 20, 1);
   });
   shareFrameM.opacity = 0.7 * Math.min(cur.share * 20, 1);
   shareFloorM.opacity = 0.6 * Math.min(cur.share * 20, 1);
+  // --- October in two numbers + Oracle share: gauges fill one after another ---
+  for (const [gc, vals, labs, prog, tt, dd] of [
+    [octC, OCT, OCT_L, cur.oct, OCT_T, OCT_D],
+    [orcC, ORC, ORC_L, cur.orc, ORC_T, ORC_D],
+  ]) {
+    gc.g.visible = prog > 0.001;
+    gc.g.rotation.y = Math.sin(t * 0.4) * 0.35 * k;
+    const n = vals.length,
+      span = 0.4, // each gauge takes 40% of the tween, staggered across the rest
+      step = (1 - span) / (n - 1);
+    vals.forEach((v, i) => {
+      // quick: staggered across the tween. Narrated: each gauge fills while its percentage is spoken
+      const gg = syncMode
+        ? ramp(0.6 + prog * dd, tt[i][0], tt[i][1])
+        : smooth(Math.min(Math.max((prog - i * step) / span, 0), 1));
+      gc.fills[i].scale.y = Math.max(gg * (v / 100) * SH_H, 1e-4);
+      gc.mats[i].opacity = 0.9 * Math.min(prog * 20, 1);
+      showDecor(
+        gc.D[i],
+        gc.fills[i].scale.y,
+        gg,
+        (v * gg).toFixed(1) + "%",
+        labs[i],
+      );
+    });
+    gc.frameM.opacity = 0.7 * Math.min(prog * 20, 1);
+    gc.floorM.opacity = 0.6 * Math.min(prog * 20, 1);
+  }
   stM.opacity = cur.stream;
   for (let i = 0; i < N; i++) {
     const s = seed[i],
@@ -951,6 +1203,8 @@ const CLIPS = {
   offh: "offh.mp3",
   earn: "earn.mp3",
   share: "share.mp3",
+  oct: "oct.mp3",
+  orc: "orc.mp3",
 };
 const FOLLOW = { end: "sources.mp3" }; // plays right after the recap clip
 
@@ -1000,7 +1254,9 @@ function stopVoice() {
 function setNarr(on) {
   narrOn = on;
   narrBtn.setAttribute("aria-pressed", String(on));
-  narrBtn.textContent = on ? "\u275A\u275A Sound on" : "\u25B6 Listen as you scroll";
+  narrBtn.textContent = on
+    ? "\u275A\u275A Sound on"
+    : "\u25B6 Listen as you scroll";
   narrAgain.hidden = !on;
   if (!on) stopVoice();
 }
@@ -1093,7 +1349,9 @@ function bellStrike(f, t, gain) {
     [2.76, 0.5, 1.6],
     [5.4, 0.25, 1.1],
     [8.93, 0.12, 0.7],
-  ].forEach(([r, a, d]) => tone(f * r, t, d, { gain: gain * a, attack: 0.004 }));
+  ].forEach(([r, a, d]) =>
+    tone(f * r, t, d, { gain: gain * a, attack: 0.004 }),
+  );
 }
 const chord = (fs, t, dur, gain) =>
   fs.forEach((f, i) =>
@@ -1109,6 +1367,10 @@ const tick = (t, f) => {
 };
 // power1.inOut run backwards: given how far a tween has progressed (0-1), when was that (0-1)?
 const inv1 = (p) => (p < 0.5 ? Math.sqrt(p / 2) : 1 - Math.sqrt((1 - p) / 2));
+// power2.inOut run backwards (progress 0-1 -> time 0-1), and the chapter second a tween of length D reaches progress p
+const inv2 = (p) =>
+  p < 0.5 ? Math.cbrt(p / 4) : 1 - Math.cbrt(2 * (1 - p)) / 2;
+const land = (D, p) => 0.6 + D * inv2(p);
 
 const CUES = {
   contract: (t) => {
@@ -1212,11 +1474,36 @@ const CUES = {
     if (syncMode) {
       // paced to the narration (chapter seconds): a soft whoosh as each stage starts, a thud as September (5.1s)
       // and October (7.9s) land, then tension builds through "from one to thirteen November" to the crossing at 11.5s
-      noise(t + 2.3, 0.8, { gain: 0.03, f0: 300, f1: 1500, q: 0.8, attack: 0.4 });
-      noise(t + 5.6, 0.8, { gain: 0.03, f0: 300, f1: 1500, q: 0.8, attack: 0.4 });
-      [5.1, 7.9].forEach((d) => tone(110, t + d, 0.5, { gain: 0.2, to: 60, attack: 0.004 }));
-      tone(140, t + 8.4, 3.1, { gain: 0.1, to: 620, type: "triangle", attack: 2.8 });
-      noise(t + 8.4, 3.1, { gain: 0.04, f0: 300, f1: 3500, q: 0.8, attack: 2.8 });
+      noise(t + 2.3, 0.8, {
+        gain: 0.03,
+        f0: 300,
+        f1: 1500,
+        q: 0.8,
+        attack: 0.4,
+      });
+      noise(t + 5.6, 0.8, {
+        gain: 0.03,
+        f0: 300,
+        f1: 1500,
+        q: 0.8,
+        attack: 0.4,
+      });
+      [5.1, 7.9].forEach((d) =>
+        tone(110, t + d, 0.5, { gain: 0.2, to: 60, attack: 0.004 }),
+      );
+      tone(140, t + 8.4, 3.1, {
+        gain: 0.1,
+        to: 620,
+        type: "triangle",
+        attack: 2.8,
+      });
+      noise(t + 8.4, 3.1, {
+        gain: 0.04,
+        f0: 300,
+        f1: 3500,
+        q: 0.8,
+        attack: 2.8,
+      });
       let at = 8.4,
         gap = 0.5;
       while (at < 11.4) {
@@ -1229,7 +1516,12 @@ const CUES = {
       return;
     }
     // quick version: tension builds to the moment the ring crosses 50% (6.4s)
-    tone(140, t + 0.6, 5.8, { gain: 0.1, to: 620, type: "triangle", attack: 5.4 });
+    tone(140, t + 0.6, 5.8, {
+      gain: 0.1,
+      to: 620,
+      type: "triangle",
+      attack: 5.4,
+    });
     noise(t + 0.6, 5.8, { gain: 0.04, f0: 300, f1: 3500, q: 0.8, attack: 5.4 });
     let at = 0.6,
       gap = 0.5;
@@ -1238,25 +1530,54 @@ const CUES = {
       at += gap;
       gap = Math.max(0.12, gap * 0.9);
     }
-    [2.7, 5.5].forEach((d) => tone(110, t + d, 0.5, { gain: 0.2, to: 60, attack: 0.004 }));
+    [2.7, 5.5].forEach((d) =>
+      tone(110, t + d, 0.5, { gain: 0.2, to: 60, attack: 0.004 }),
+    );
     bellStrike(659.25, t + 6.42, 0.2);
     chord([220, 277.2, 329.6, 440], t + 6.45, 3.5, 0.06);
   },
   earn: (t) => {
     if (syncMode) {
       // each tower gets a riser while its amount is spoken and a strike as it tops out; each 1x stub gets a tiny tick
-      tone(120, t + 4.95, 2.9, { gain: 0.13, to: 700, type: "triangle", attack: 2.7 });
-      noise(t + 4.95, 2.9, { gain: 0.05, f0: 300, f1: 4000, q: 0.8, attack: 2.7 });
+      tone(120, t + 4.95, 2.9, {
+        gain: 0.13,
+        to: 700,
+        type: "triangle",
+        attack: 2.7,
+      });
+      noise(t + 4.95, 2.9, {
+        gain: 0.05,
+        f0: 300,
+        f1: 4000,
+        q: 0.8,
+        attack: 2.7,
+      });
       bellStrike(523.25, t + 7.9, 0.16);
       tick(t + 12.2, 3200);
-      tone(120, t + 15.35, 2.4, { gain: 0.13, to: 700, type: "triangle", attack: 2.2 });
-      noise(t + 15.35, 2.4, { gain: 0.05, f0: 300, f1: 4000, q: 0.8, attack: 2.2 });
+      tone(120, t + 15.35, 2.4, {
+        gain: 0.13,
+        to: 700,
+        type: "triangle",
+        attack: 2.2,
+      });
+      noise(t + 15.35, 2.4, {
+        gain: 0.05,
+        f0: 300,
+        f1: 4000,
+        q: 0.8,
+        attack: 2.2,
+      });
       bellStrike(659.25, t + 17.75, 0.18);
       tick(t + 20.0, 3200);
       return;
     }
     // quick version: a riser, then a strike as each tower tops out (Apple 2.06s, AMD 2.53s)
-    tone(120, t + 0.6, 1.9, { gain: 0.13, to: 700, type: "triangle", attack: 1.7 });
+    tone(120, t + 0.6, 1.9, {
+      gain: 0.13,
+      to: 700,
+      type: "triangle",
+      attack: 1.7,
+    });
     noise(t + 0.6, 1.9, { gain: 0.05, f0: 300, f1: 4000, q: 0.8, attack: 1.7 });
     bellStrike(523.25, t + 2.06, 0.16);
     bellStrike(659.25, t + 2.53, 0.18);
@@ -1270,7 +1591,12 @@ const CUES = {
         [16.45, 18.55, 493.88],
         [23.95, 25.75, 587.33],
       ].forEach(([s, e, f]) => {
-        tone(200, t + s, e - s, { gain: 0.08, to: 600, type: "triangle", attack: (e - s) * 0.9 });
+        tone(200, t + s, e - s, {
+          gain: 0.08,
+          to: 600,
+          type: "triangle",
+          attack: (e - s) * 0.9,
+        });
         tone(f, t + e, 1.6, { gain: 0.1, attack: 0.005, type: "triangle" });
         tone(f / 2, t + e, 0.4, { gain: 0.18, to: f / 4, attack: 0.004 }); // thud as it fills
       });
@@ -1278,7 +1604,12 @@ const CUES = {
       return;
     }
     // quick version: a riser, then one note as each gauge fills (1.91s, 2.13s, 3.0s), then a full chord
-    tone(200, t + 0.6, 2.4, { gain: 0.09, to: 700, type: "triangle", attack: 2.2 });
+    tone(200, t + 0.6, 2.4, {
+      gain: 0.09,
+      to: 700,
+      type: "triangle",
+      attack: 2.2,
+    });
     [
       [1.91, 392],
       [2.13, 493.88],
@@ -1288,6 +1619,82 @@ const CUES = {
       tone(f / 2, t + d, 0.4, { gain: 0.18, to: f / 4, attack: 0.004 });
     });
     chord([196, 246.94, 293.66, 392], t + 3.0, 3.5, 0.06);
+  },
+  oct: (t) => {
+    if (syncMode) {
+      // paced to the voice (chapter seconds): a riser while each percentage is spoken,
+      // then a note and a thud as that gauge fills (12.8s and 18.9s)
+      [
+        [10.9, 12.8, 392],
+        [17.1, 18.9, 523.25],
+      ].forEach(([s, e, f]) => {
+        tone(200, t + s, e - s, {
+          gain: 0.08,
+          to: 600,
+          type: "triangle",
+          attack: (e - s) * 0.9,
+        });
+        tone(f, t + e, 1.6, { gain: 0.1, attack: 0.005, type: "triangle" });
+        tone(f / 2, t + e, 0.4, { gain: 0.18, to: f / 4, attack: 0.004 });
+      });
+      chord([196, 261.63, 329.63, 392], t + 18.95, 3.5, 0.06);
+      return;
+    }
+    // quick version: a riser, then one note as each of the two gauges fills
+    tone(200, t + 0.6, 2.6, {
+      gain: 0.09,
+      to: 700,
+      type: "triangle",
+      attack: 2.3,
+    });
+    [
+      [0.4, 392],
+      [1.0, 523.25],
+    ].forEach(([p, f]) => {
+      const d = land(2.6, p);
+      tone(f, t + d, 1.6, { gain: 0.1, attack: 0.005, type: "triangle" });
+      tone(f / 2, t + d, 0.4, { gain: 0.18, to: f / 4, attack: 0.004 });
+    });
+    chord([196, 261.63, 329.63, 392], t + land(2.6, 1.0) + 0.05, 3.5, 0.06);
+  },
+  orc: (t) => {
+    const notes = [392, 440, 493.88, 587.33, 659.25];
+    if (syncMode) {
+      // a riser while each percentage is spoken, then a rising note as that gauge fills
+      ORC_T.forEach(([s, e], i) => {
+        tone(200, t + s, e - s, {
+          gain: 0.07,
+          to: 500 + i * 40,
+          type: "triangle",
+          attack: (e - s) * 0.9,
+        });
+        tone(notes[i], t + e, 1.4, {
+          gain: 0.09,
+          attack: 0.005,
+          type: "triangle",
+        });
+        tone(notes[i] / 2, t + e, 0.35, {
+          gain: 0.15,
+          to: notes[i] / 4,
+          attack: 0.004,
+        });
+      });
+      chord([196, 246.94, 293.66, 392], t + 26.0, 3.5, 0.06);
+      return;
+    }
+    // quick version: a riser, then a rising note as each of the five gauges fills
+    tone(200, t + 0.6, 3.4, {
+      gain: 0.09,
+      to: 800,
+      type: "triangle",
+      attack: 3.1,
+    });
+    notes.forEach((f, i) => {
+      const d = land(3.4, i * 0.15 + 0.4);
+      tone(f, t + d, 1.4, { gain: 0.09, attack: 0.005, type: "triangle" });
+      tone(f / 2, t + d, 0.35, { gain: 0.15, to: f / 4, attack: 0.004 });
+    });
+    chord([196, 246.94, 293.66, 392], t + land(3.4, 1.0) + 0.05, 3.5, 0.06);
   },
   end: (t) => {
     // a warm chord to close
